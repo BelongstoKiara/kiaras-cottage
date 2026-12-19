@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171715">
+  <meta name="description" content="A small, quiet refuge, made with love for Kiara.">
+  <title>kiara's cottage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aguafina+Script&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e9e1d3;
+      --muted: #a59c8c;
+      --dim: #736d61;
+      --gold: #d3b77b;
+      --warm: #efd39a;
+      --panel: #211f1a;
+      --line: rgba(224, 203, 160, .18);
+      --script: "Aguafina Script", cursive;
+      --serif: "Lora", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: #171715; }
+
+    body {
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 34px 18px;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 97%, rgba(138, 105, 58, .24), transparent 40%),
+        radial-gradient(ellipse at 50% 0%, rgba(105, 89, 72, .12), transparent 55%),
+        linear-gradient(160deg, #24231f, #161716 53%, #111312);
+      font-family: var(--serif);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--warm);
+      outline-offset: 3px;
+    }
+
+    .ambient {
+      position: fixed;
+      z-index: -1;
+      width: min(72vw, 780px);
+      aspect-ratio: 1;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(197, 149, 71, .1), transparent 67%);
+      filter: blur(26px);
+      pointer-events: none;
+    }
+
+    .entry {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(17, 18, 17, .71), rgba(17, 18, 17, .88)),
+        url("cover-outside.jpg") center 55% / cover,
+        radial-gradient(ellipse at 50% 37%, rgba(196, 158, 95, .28), transparent 29%),
+        linear-gradient(166deg, transparent 0 48%, #484734 48.2% 53%, transparent 53.2%),
+        linear-gradient(13deg, #1b201a 0 38%, #35382a 38.2% 62%, #504a38 62.2% 100%);
+      transition: opacity 1.5s ease, visibility 1.5s ease;
+      animation: soft-in 5s both;
+    }
+
+    .entry::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      border: 1px solid rgba(226, 202, 152, .14);
+      margin: 16px;
+      pointer-events: none;
+    }
+
+    .entry.is-leaving { opacity: 0; visibility: hidden; }
+    .entry-inner { position: relative; margin-top: -12px; }
+
+    .entry-kicker {
+      margin: 0 0 17px;
+      color: #c9b994;
+      font-size: 10px;
+      letter-spacing: .31em;
+      text-transform: uppercase;
+    }
+
+    .entry-title {
+      margin: 0;
+      color: #f0dfbd;
+      font-family: var(--script);
+      font-size: clamp(56px, 12vw, 90px);
+      font-weight: 400;
+      line-height: 1.1;
+      text-shadow: 0 2px 22px rgba(0, 0, 0, .6), 0 0 32px rgba(213, 171, 100, .12);
+    }
+
+    .entry-rule {
+      width: 52px;
+      height: 1px;
+      margin: 20px auto 23px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .enter-button {
+      padding: 9px 23px;
+      border: 1px solid rgba(225, 203, 159, .46);
+      border-radius: 2px;
+      background: rgba(22, 22, 19, .23);
+      color: #e6d6b7;
+      font-size: 10px;
+      letter-spacing: .23em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color .25s, background .25s, box-shadow .25s, border-color .25s;
+    }
+
+    .enter-button:hover {
+      border-color: var(--warm);
+      background: rgba(211, 183, 123, .12);
+      color: #fff1d2;
+      box-shadow: 0 0 24px rgba(211, 183, 123, .18);
+    }
+
+    .site-shell {
+      width: min(100%, 440px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(13px);
+      transition: opacity 1s ease, transform 1s ease, visibility 1s;
+    }
+
+    .site-shell.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      animation: soft-in 5s both;
+    }
+
+    @keyframes soft-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(225, 204, 163, .25);
+      border-radius: 3px;
+      background: linear-gradient(145deg, rgba(38, 35, 29, .98), rgba(27, 27, 24, .98));
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, .52),
+        0 0 32px rgba(208, 164, 90, .055),
+        inset 0 0 0 5px rgba(227, 205, 166, .025);
+    }
+
+    .card::before {
+      position: absolute;
+      inset: 8px;
+      z-index: 0;
+      border: 1px solid rgba(220, 199, 157, .08);
+      content: "";
+      pointer-events: none;
+    }
+
+    .card-content { position: relative; z-index: 1; padding: 31px 30px 22px; }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 26px;
+      margin-bottom: 15px;
+      color: var(--dim);
+      font-size: 9px;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .tiny-lamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tiny-lamp::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d4ae69;
+      box-shadow: 0 0 10px 2px rgba(230, 187, 105, .52);
+      content: "";
+    }
+
+    .edit-trigger {
+      padding: 3px 7px;
+      border: 0;
+      background: transparent;
+      color: #9c917b;
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color .2s, text-shadow .2s;
+    }
+
+    .edit-trigger:hover { color: var(--warm); text-shadow: 0 0 12px rgba(239, 211, 154, .4); }
+
+    .identity { text-align: center; }
+    .site-title {
+      margin: 0;
+      color: #eddfc5;
+      font-family: var(--script);
+      font-size: clamp(47px, 11vw, 67px);
+      font-weight: 400;
+      line-height: 1.08;
+      text-shadow: 0 0 26px rgba(219, 180, 111, .12);
+    }
+
+    .bio {
+      margin: 7px 0 0;
+      color: #b7ad9a;
+      font-size: 11px;
+      font-style: italic;
+      letter-spacing: .045em;
+    }
+
+    .portrait {
+      position: relative;
+      height: 205px;
+      margin: 23px 0 21px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 204, 159, .33);
+      background:
+        linear-gradient(180deg, rgba(20, 21, 19, .06) 0%, rgba(18, 19, 17, .2) 53%, rgba(19, 19, 17, .76) 100%),
+        var(--portrait-image, url("https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1100&q=85")) center 53% / cover,
+        radial-gradient(ellipse at 50% 38%, rgba(232, 183, 103, .34), transparent 13%),
+        linear-gradient(165deg, transparent 0 47%, #393b2d 47.2% 55%, transparent 55.2%),
+        linear-gradient(15deg, #20251e 0 36%, #34382a 36.2% 61%, #4c4835 61.2% 100%);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, .22), inset 0 0 28px rgba(232, 191, 119, .06);
+    }
+
+    .portrait::after {
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(243, 224, 185, .2);
+      content: "";
+      pointer-events: none;
+    }
+
+    .portrait-caption {
+      position: absolute;
+      right: 18px;
+      bottom: 13px;
+      left: 18px;
+      z-index: 1;
+      margin: 0;
+      color: rgba(247, 235, 212, .9);
+      font-size: 10px;
+      font-style: italic;
+      letter-spacing: .04em;
+      text-align: center;
+      text-shadow: 0 2px 8px #000;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: clamp(18px, 6vw, 34px);
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      position: relative;
+      padding: 0 1px 5px;
+      border: 0;
+      background: transparent;
+      color: #948c7e;
+      font-size: 10px;
+      letter-spacing: .09em;
+      cursor: pointer;
+      transition: color .2s;
+    }
+
+    .tab::after {
+      position: absolute;
+      right: 50%;
+      bottom: -13px;
+      left: 50%;
+      height: 1px;
+      background: var(--gold);
+      content: "";
+      transition: right .25s, left .25s, box-shadow .25s;
+    }
+
+    .tab:hover, .tab[aria-selected="true"] { color: #e2d2b1; }
+    .tab[aria-selected="true"]::after { right: 0; left: 0; box-shadow: 0 0 10px rgba(228, 188, 112, .4); }
+
+    .tab-panel { min-height: 203px; padding-top: 21px; animation: panel-in .35s ease both; }
+    @keyframes panel-in { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .panel-heading {
+      margin: 0 0 9px;
+      color: #e0c999;
+      font-family: var(--script);
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .intro-copy {
+      max-width: 325px;
+      margin: 0 auto;
+      color: #b9b1a2;
+      font-size: 12px;
+      line-height: 1.85;
+      text-align: center;
+    }
+
+    .signoff { margin: 10px 0 0; color: #aa997a; font-family: var(--script); font-size: 23px; text-align: center; }
+
+    .frames-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px 19px; padding: 3px 10px 13px; }
+    .frame {
+      position: relative;
+      padding: 6px 6px 22px;
+      border: 1px solid rgba(225, 208, 169, .28);
+      background: #302d26;
+      box-shadow: 0 7px 13px rgba(0, 0, 0, .3);
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .frame:nth-child(odd) { transform: rotate(-1.6deg); }
+    .frame:nth-child(even) { transform: rotate(1.7deg); }
+    .frame:hover { z-index: 1; transform: rotate(0) scale(1.045); box-shadow: 0 8px 22px rgba(0, 0, 0, .42), 0 0 13px rgba(213, 177, 108, .12); }
+    .frame img { display: block; width: 100%; aspect-ratio: 1.38; object-fit: cover; filter: saturate(.72) sepia(.14) brightness(.84); background: #403d33; }
+    .frame-caption { position: absolute; right: 4px; bottom: 2px; left: 4px; overflow: hidden; color: #c2b79f; font-size: 9px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+
+    .letters-list { display: grid; gap: 8px; padding: 0 8px 8px; }
+    .letter-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid rgba(226, 203, 157, .12);
+      background: rgba(255, 255, 255, .018);
+      color: #c7bcaa;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, color .2s, box-shadow .2s;
+    }
+
+    .letter-link:hover { border-color: rgba(224, 191, 127, .46); background: rgba(220, 182, 111, .055); color: #eddbb6; box-shadow: 0 0 17px rgba(221, 175, 93, .07); }
+    .letter-link-title { font-family: var(--script); font-size: 23px; line-height: 1.15; }
+    .letter-link-arrow { color: #917f60; font-size: 14px; }
+
+    .card-footer {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(224, 203, 160, .1);
+      color: #736d61;
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .footer-star { color: #bda06a; }
+
+    dialog {
+      max-width: min(92vw, 480px);
+      max-height: min(88svh, 800px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid rgba(222, 200, 157, .27);
+      border-radius: 3px;
+      background: #24221d;
+      color: var(--ink);
+      box-shadow: 0 22px 80px rgba(0, 0, 0, .72), 0 0 30px rgba(207, 165, 91, .08);
+    }
+    dialog::backdrop { background: rgba(8, 9, 8, .83); backdrop-filter: blur(4px); }
+    .dialog-inner { position: relative; padding: 29px; }
+    .close-button {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid rgba(223, 201, 158, .17);
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .13);
+      color: #b5a98f;
+      cursor: pointer;
+    }
+    .close-button:hover { border-color: var(--gold); color: var(--warm); }
+
+    .letter-paper {
+      min-width: min(72vw, 330px);
+      padding: 25px 25px 29px;
+      border: 1px solid rgba(94, 78, 57, .2);
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(180, 153, 113, .16), transparent 55%),
+        linear-gradient(145deg, #d3c7ac, #c8bda6);
+      color: #3b342b;
+      box-shadow: inset 0 0 30px rgba(76, 62, 42, .11), 0 10px 26px rgba(0, 0, 0, .26);
+    }
+    .letter-paper h2 { margin: 0 0 12px; color: #685137; font-family: var(--script); font-size: 39px; font-weight: 400; line-height: 1.14; }
+    .letter-paper p { margin: 0; font-size: 13px; line-height: 1.9; white-space: pre-wrap; }
+    .letter-end { margin-top: 17px !important; color: #776247; font-style: italic; text-align: right; }
+    .lightbox-inner { padding: 14px 14px 12px; }
+    .lightbox-inner img { display: block; max-width: min(82vw, 720px); max-height: 72svh; object-fit: contain; background: #141412; }
+    .lightbox-inner .close-button { z-index: 1; top: 21px; right: 21px; }
+    .lightbox-caption { margin: 9px 34px 0; color: #c9b991; font-size: 11px; font-style: italic; text-align: center; }
+
+    .editor-dialog { width: min(92vw, 570px); }
+    .editor-content { padding: 28px; }
+    .editor-title { margin: 0 0 2px; color: #e6d2a9; font-family: var(--script); font-size: 37px; font-weight: 400; }
+    .editor-hint { margin: 0 0 19px; color: #9f9686; font-size: 11px; }
+    .editor-form { display: grid; gap: 12px; }
+    .editor-section { margin: 6px 0 -4px; padding-top: 11px; border-top: 1px solid rgba(224, 203, 160, .13); color: #d1b987; font-family: var(--script); font-size: 23px; }
+    .editor-field { display: grid; gap: 5px; }
+    .editor-field label { color: #b5aa97; font-size: 10px; letter-spacing: .04em; }
+    .editor-field input, .editor-field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid rgba(223, 202, 161, .17);
+      border-radius: 2px;
+      background: rgba(8, 9, 8, .28);
+      color: #ece2d0;
+      font-size: 12px;
+    }
+    .editor-field textarea { min-height: 72px; resize: vertical; }
+    .editor-field input[type="file"] {
+      padding: 7px;
+      color: #aa9f8b;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+    .editor-action {
+      padding: 8px 11px;
+      border: 1px solid rgba(225, 203, 159, .28);
+      border-radius: 2px;
+      background: rgba(211, 183, 123, .06);
+      color: #dccba9;
+      font-size: 10px;
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: background .2s, box-shadow .2s;
+    }
+    .editor-action:hover { background: rgba(211, 183, 123, .13); box-shadow: 0 0 15px rgba(211, 183, 123, .1); }
+    .editor-action.danger { border-color: rgba(180, 116, 95, .32); color: #c9a295; }
+    .save-note { min-height: 16px; margin: 0; color: #bba875; font-size: 10px; }
+
+    @media (max-width: 480px) {
+      body { padding: 18px 12px; }
+      .card-content { padding: 25px 22px 19px; }
+      .portrait { height: 186px; }
+      .tab-panel { min-height: 194px; }
+      .frames-grid { gap: 13px; padding-right: 7px; padding-left: 7px; }
+      .dialog-inner { padding: 25px 20px; }
+      .editor-content { padding: 24px 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <section class="entry" id="entry-screen" aria-label="Cottage entrance">
+    <div class="entry-inner">
+      <p class="entry-kicker">a refuge made with love</p>
+      <h1 class="entry-title" id="entry-title">kiara's cottage</h1>
+      <div class="entry-rule" aria-hidden="true"></div>
+      <button class="enter-button" id="enter-button" type="button">enter</button>
+    </div>
+  </section>
+
+  <main class="site-shell" id="site-shell" aria-label="Kiara's cottage">
+    <article class="card">
+      <div class="card-content">
+        <div class="topline">
+          <span class="tiny-lamp">the light is on</span>
+          <button class="edit-trigger" id="edit-trigger" type="button" aria-label="Open editing mode">✎ edit</button>
+        </div>
+        <header class="identity">
+          <h1 class="site-title" id="site-title"></h1>
+          <p class="bio" id="site-bio"></p>
+        </header>
+        <div class="portrait" role="img" aria-label="A quiet cottage at dusk">
+          <p class="portrait-caption" id="site-caption"></p>
+        </div>
+        <nav class="tabs" aria-label="Cottage navigation" role="tablist">
+          <button class="tab" id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="panel-home" data-tab="home">home</button>
+          <button class="tab" id="tab-frames" type="button" role="tab" aria-selected="false" aria-controls="panel-frames" data-tab="frames">frames</button>
+          <button class="tab" id="tab-letters" type="button" role="tab" aria-selected="false" aria-controls="panel-letters" data-tab="letters">letters</button>
+        </nav>
+        <section class="tab-panel" id="tab-panel" role="tabpanel" aria-labelledby="tab-home"></section>
+        <footer class="card-footer"><span>made slowly</span><span class="footer-star" aria-hidden="true">✦</span><span>made for you</span></footer>
+      </div>
+    </article>
+  </main>
+
+  <dialog id="letter-dialog" aria-label="Letter">
+    <div class="dialog-inner">
+      <button class="close-button" type="button" data-close="letter-dialog" aria-label="Close letter">×</button>
+      <article class="letter-paper">
+        <h2 id="letter-title"></h2>
+        <p id="letter-body"></p>
+        <p class="letter-end">always, with love</p>
+      </article>
+    </div>
+  </dialog>
+
+  <dialog id="lightbox-dialog" aria-label="Frame spotlight">
+    <div class="lightbox-inner">
+      <button class="close-button" type="button" data-close="lightbox-dialog" aria-label="Close image">×</button>
+      <img id="lightbox-image" alt="">
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <dialog class="editor-dialog" id="editor-dialog" aria-label="Edit cottage content">
+    <div class="editor-content">
+      <button class="close-button" type="button" data-close="editor-dialog" aria-label="Close editor">×</button>
+      <h2 class="editor-title">your little corner</h2>
+      <p class="editor-hint">Changes are saved in this browser while you edit.</p>
+      <form class="editor-form" id="editor-form"></form>
+      <div class="editor-actions">
+        <button class="editor-action" id="import-button" type="button">import saved data</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <button class="editor-action" id="export-button" type="button">download my data</button>
+        <button class="editor-action" id="copy-button" type="button">copy data</button>
+        <button class="editor-action danger" id="reset-button" type="button">restore original</button>
+      </div>
+      <p class="save-note" id="save-note" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "kiara-chale-content-v2";
+      const defaultContent = {
+        title: "Kiara's cottage.",
+        bio: "A place just ours.",
+        introTitle: "This place is a gift just for you.",
+        introText: "I hope this little corner feels like a warm place to rest, somewhere you can slow down, feel at ease, and leave the weight of the world outside for a while. May you always find a little comfort here.",
+        portrait: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1100&q=85",
+        frames: [
+          { image: "", caption: "All our promises." },
+          { image: "", caption: "For eternal life." },
+          { image: "", caption: "For all the letters I wrote to you." },
+          { image: "", caption: "For our photos." }
+        ],
+        letters: [
+          { title: "The Woman I Choose.", text: "I wish you could see yourself the way I see you. I wish you could understand just how much I admire the woman you are, how proud I am of you and how many things about you make me fall in love all over again. There is so much more to you than words could ever describe, and I hope you never forget how extraordinary you are to me. I don't just love having you in my life. I admire the person I get to share it with. I will always be your biggest admirer, your greatest supporter and the man who never gets tired of reminding you how wonderful you are." },
+          { title: "The Life Ahead of Us.", text: "I look forward to everything we haven't lived yet. To the home we'll build, the memories we'll collect, the family we'll raise and all the ordinary days that will eventually become our favorite stories. I want to experience every season of life with you, from our happiest moments to the ones that will require a little more strength from us. I don't know exactly what the future holds, but I know who I want beside me when it arrives. I want a lifetime of choosing you, and I hope we get to look back one day and realize just how beautiful the life we've built together really is." },
+          { title: "If You Ever Forget.", text: "If you ever forget how loved you are, let me remind you. You never have to be perfect, have everything figured out or pretend to be happy around me. I want every version of you, even the ones that struggle to find their way through difficult days. You deserve patience, tenderness and a love that never makes you question your worth. I hope you always feel safe enough to be yourself with me. And whenever the world becomes a little too heavy, remember that you will never have to earn your place in my heart." }
+        ]
+      };
+
+      const clone = (value) => JSON.parse(JSON.stringify(value));
+      const safeImageUrl = (value) => {
+        const url = String(value || "").trim();
+        if (/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(url)) return url;
+        if (/^https?:\/\/[^/\s?#]+(?:[/?#][^\s]*)?$/i.test(url)) return url;
+        if (/^(?:\.{1,2}\/|\/)[^\s]*$/i.test(url)) return url;
+        return "";
+      };
+      const normalizeContent = (saved) => {
+        const merged = { ...clone(defaultContent), ...(saved || {}) };
+        merged.portrait = safeImageUrl(merged.portrait) || defaultContent.portrait;
+        merged.frames = defaultContent.frames.map((item, index) => {
+          const frame = { ...item, ...(Array.isArray(saved?.frames) ? saved.frames[index] || {} : {}) };
+          frame.image = safeImageUrl(frame.image);
+          return frame;
+        });
+        merged.letters = defaultContent.letters.map((item, index) => ({
+          ...item,
+          ...(Array.isArray(saved?.letters) ? saved.letters[index] || {} : {})
+        }));
+        return merged;
+      };
+      const loadContent = () => {
+        try {
+          const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (!stored || typeof stored !== "object") return clone(defaultContent);
+          return normalizeContent(stored);
+        } catch (error) {
+          console.warn("Could not load the saved cottage data.", error);
+          return clone(defaultContent);
+        }
+      };
+
+      let content = loadContent();
+      const panel = document.getElementById("tab-panel");
+      const titleEl = document.getElementById("site-title");
+      const bioEl = document.getElementById("site-bio");
+      const captionEl = document.getElementById("site-caption");
+      const tabs = [...document.querySelectorAll(".tab")];
+
+      const saveContent = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+          document.getElementById("save-note").textContent = "saved in this browser";
+        } catch (error) {
+          document.getElementById("save-note").textContent = "could not save in this browser";
+          console.error("Could not save the cottage data.", error);
+        }
+      };
+
+      const setText = (element, value) => { element.textContent = value; };
+      const showTab = (name, focus = false) => {
+        tabs.forEach((tab) => {
+          const active = tab.dataset.tab === name;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        const activeTab = tabs.find((tab) => tab.dataset.tab === name);
+        panel.setAttribute("aria-labelledby", activeTab.id);
+        panel.replaceChildren();
+
+        if (name === "home") {
+          const heading = document.createElement("h2");
+          heading.className = "panel-heading";
+          setText(heading, content.introTitle);
+          const copy = document.createElement("p");
+          copy.className = "intro-copy";
+          setText(copy, content.introText);
+          const signoff = document.createElement("p");
+          signoff.className = "signoff";
+          setText(signoff, "with all my love");
+          panel.append(heading, copy, signoff);
+        } else if (name === "frames") {
+          const grid = document.createElement("div");
+          grid.className = "frames-grid";
+          content.frames.forEach((frame, index) => {
+            const button = document.createElement("button");
+            button.className = "frame";
+            button.type = "button";
+            button.setAttribute("aria-label", `Open frame ${index + 1}: ${frame.caption}`);
+            const image = document.createElement("img");
+            image.src = safeImageUrl(frame.image);
+            image.alt = frame.caption;
+            image.loading = "lazy";
+            image.addEventListener("error", () => {
+              const sky = ["#4c5449", "#555044", "#414c48", "#554b3d"][index];
+              const field = ["#343d30", "#3b392b", "#303a34", "#3e382c"][index];
+              const fallback = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="#b18b5c"/></linearGradient><linearGradient id="f" x2="0" y2="1"><stop stop-color="${field}"/><stop offset="1" stop-color="#20241e"/></linearGradient></defs><rect width="640" height="440" fill="url(#s)"/><circle cx="460" cy="112" r="36" fill="#e1c28a" opacity=".68"/><path d="M0 245 137 149l93 80 114-107 139 126 80-74 77 59v207H0Z" fill="#343a31" opacity=".8"/><path d="M0 279q150-56 302 4t338-5v162H0Z" fill="url(#f)"/><g fill="#20261f"><path d="m75 292 34-88 34 88h-22v47h-24v-47zM180 309l27-70 27 70h-18v39h-19v-39zM527 297l37-96 37 96h-24v47h-26v-47z"/></g><path d="M0 373q191-34 319 6t321-7v68H0Z" fill="#1b201b" opacity=".78"/></svg>`;
+              image.src = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(fallback)}`;
+            }, { once: true });
+            const figureCaption = document.createElement("span");
+            figureCaption.className = "frame-caption";
+            setText(figureCaption, frame.caption);
+            button.append(image, figureCaption);
+            button.addEventListener("click", () => openLightbox(frame));
+            grid.append(button);
+          });
+          panel.append(grid);
+        } else {
+          const list = document.createElement("div");
+          list.className = "letters-list";
+          content.letters.forEach((letter, index) => {
+            const button = document.createElement("button");
+            button.className = "letter-link";
+            button.type = "button";
+            button.setAttribute("aria-label", `Open letter: ${letter.title}`);
+            const label = document.createElement("span");
+            label.className = "letter-link-title";
+            setText(label, letter.title);
+            const arrow = document.createElement("span");
+            arrow.className = "letter-link-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            setText(arrow, "↗");
+            button.append(label, arrow);
+            button.addEventListener("click", () => openLetter(index));
+            list.append(button);
+          });
+          panel.append(list);
+        }
+        if (focus) activeTab.focus();
+      };
+
+      const render = () => {
+        setText(document.getElementById("entry-title"), content.title);
+        setText(titleEl, content.title);
+        document.title = content.title;
+        setText(bioEl, content.bio);
+        setText(captionEl, content.introTitle);
+        if (content.portrait) {
+          const portraitUrl = safeImageUrl(content.portrait);
+          if (portraitUrl) {
+            document.querySelector(".portrait").style.setProperty("--portrait-image", `url("${portraitUrl.replaceAll('"', "%22")}")`);
+          }
+        }
+        const selected = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+        showTab(selected?.dataset.tab || "home");
+      };
+
+      const openLetter = (index) => {
+        const letter = content.letters[index];
+        setText(document.getElementById("letter-title"), letter.title);
+        setText(document.getElementById("letter-body"), letter.text);
+        document.getElementById("letter-dialog").showModal();
+      };
+
+      const openLightbox = (frame) => {
+        const image = document.getElementById("lightbox-image");
+        image.src = safeImageUrl(frame.image);
+        image.alt = frame.caption;
+        setText(document.getElementById("lightbox-caption"), frame.caption);
+        document.getElementById("lightbox-dialog").showModal();
+      };
+
+      const field = (labelText, value, onChange, multiline = false, type = "text") => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "editor-field";
+        const label = document.createElement("label");
+        const input = document.createElement(multiline ? "textarea" : "input");
+        const id = `edit-${Math.random().toString(36).slice(2, 10)}`;
+        label.htmlFor = id;
+        setText(label, labelText);
+        input.id = id;
+        if (!multiline) input.type = type;
+        input.value = value;
+        input.addEventListener("input", () => {
+          onChange(input.value);
+          saveContent();
+          render();
+        });
+        wrapper.append(label, input);
+        return wrapper;
+      };
+
+      const imageUploadField = (labelText, onChange, maxSize = 1100) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "editor-field";
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        const id = `upload-${Math.random().toString(36).slice(2, 10)}`;
+        label.htmlFor = id;
+        setText(label, labelText);
+        input.id = id;
+        input.type = "file";
+        input.accept = "image/jpeg,image/png,image/webp,image/gif";
+        input.addEventListener("change", async () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          if (!file.type.startsWith("image/")) {
+            document.getElementById("save-note").textContent = "choose an image file";
+            return;
+          }
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(file);
+            });
+            const compressed = await compressImage(dataUrl, maxSize);
+            onChange(compressed);
+            saveContent();
+            render();
+          } catch (error) {
+            document.getElementById("save-note").textContent = "could not use this image";
+            console.error("Could not load image.", error);
+          }
+        });
+        wrapper.append(label, input);
+        return wrapper;
+      };
+
+      const compressImage = (dataUrl, maxSize) => new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        image.onerror = () => reject(new Error("Invalid image"));
+        image.src = dataUrl;
+      });
+
+      const buildEditor = () => {
+        const form = document.getElementById("editor-form");
+        form.replaceChildren();
+        const section = (text) => {
+          const heading = document.createElement("h3");
+          heading.className = "editor-section";
+          setText(heading, text);
+          form.append(heading);
+        };
+        section("about the cottage");
+        form.append(
+          field("Site title", content.title, (value) => { content.title = value; }),
+          field("Short bio", content.bio, (value) => { content.bio = value; }),
+          field("Home title", content.introTitle, (value) => { content.introTitle = value; }),
+          field("Home text", content.introText, (value) => { content.introText = value; }, true)
+        );
+        section("main image");
+        form.append(
+          imageUploadField("Upload main photo", (value) => { content.portrait = value; }),
+          field("Main photo — alternative URL", content.portrait.startsWith("data:image/") ? "" : content.portrait, (value) => { if (value.trim()) content.portrait = value.trim(); })
+        );
+        section("wall frames");
+        content.frames.forEach((frame, index) => {
+          form.append(
+            imageUploadField(`Upload frame image ${index + 1}`, (value) => { content.frames[index].image = value; }),
+            field(`Frame ${index + 1} — alternative URL`, frame.image.startsWith("data:image/") ? "" : frame.image, (value) => { if (value.trim()) content.frames[index].image = value.trim(); }, false, "url"),
+            field(`Caption ${index + 1}`, frame.caption, (value) => { content.frames[index].caption = value; })
+          );
+        });
+        section("letters");
+        content.letters.forEach((letter, index) => {
+          form.append(
+            field(`Letter ${index + 1} title`, letter.title, (value) => { content.letters[index].title = value; }),
+            field(`Letter ${index + 1} text`, letter.text, (value) => { content.letters[index].text = value; }, true)
+          );
+        });
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => showTab(tab.dataset.tab));
+        tab.addEventListener("keydown", (event) => {
+          if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+          event.preventDefault();
+          const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+          showTab(next.dataset.tab, true);
+        });
+      });
+
+      document.getElementById("enter-button").addEventListener("click", () => {
+        document.getElementById("entry-screen").classList.add("is-leaving");
+        const shell = document.getElementById("site-shell");
+        shell.classList.add("is-visible");
+        window.setTimeout(() => { document.getElementById("entry-screen").hidden = true; }, 1600);
+      });
+
+      document.getElementById("edit-trigger").addEventListener("click", () => {
+        buildEditor();
+        document.getElementById("editor-dialog").showModal();
+      });
+
+      document.querySelectorAll("[data-close]").forEach((button) => {
+        button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
+      });
+      document.querySelectorAll("dialog").forEach((dialog) => {
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      });
+
+      document.getElementById("reset-button").addEventListener("click", () => {
+        content = clone(defaultContent);
+        saveContent();
+        buildEditor();
+        render();
+      });
+      document.getElementById("export-button").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "meu-chale-da-kiara.json";
+        link.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("save-note").textContent = "data file downloaded";
+      });
+      document.getElementById("copy-button").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
+          document.getElementById("save-note").textContent = "data copied";
+        } catch (error) {
+          document.getElementById("save-note").textContent = "copy unavailable in this browser";
+          console.error("Could not copy the cottage data.", error);
+        }
+      });
+
+      document.getElementById("import-button").addEventListener("click", () => {
+        document.getElementById("import-file").click();
+      });
+      document.getElementById("import-file").addEventListener("change", async () => {
+        const file = document.getElementById("import-file").files?.[0];
+        if (!file) return;
+        try {
+          const imported = JSON.parse(await file.text());
+          if (!imported || typeof imported !== "object" || Array.isArray(imported)) throw new Error("Invalid JSON content");
+          content = normalizeContent(imported);
+          saveContent();
+          buildEditor();
+          render();
+          document.getElementById("save-note").textContent = "saved data imported";
+        } catch (error) {
+          document.getElementById("save-note").textContent = "could not read this JSON file";
+          console.error("Could not import the cottage data.", error);
+        }
+      });
+
+      render();
+
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        fetch("./meu-chale-da-kiara.json")
+          .then((response) => {
+            if (!response.ok) throw new Error(`Could not load saved JSON (${response.status})`);
+            return response.json();
+          })
+          .then((saved) => {
+            content = normalizeContent(saved);
+            saveContent();
+            render();
+          })
+          .catch((error) => console.warn(error));
+      }
+    })();
+  </script>
+</body>
+</html>
