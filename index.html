@@ -370,7 +370,6 @@
 
     .letter-link:hover { border-color: rgba(224, 191, 127, .46); background: rgba(220, 182, 111, .055); color: #eddbb6; box-shadow: 0 0 17px rgba(221, 175, 93, .07); }
     .letter-link-title { font-family: var(--script); font-size: 23px; line-height: 1.15; }
-    .letter-link-arrow { color: #917f60; font-size: 14px; }
 
     .card-footer {
       display: flex;
@@ -689,11 +688,7 @@
             const label = document.createElement("span");
             label.className = "letter-link-title";
             setText(label, letter.title);
-            const arrow = document.createElement("span");
-            arrow.className = "letter-link-arrow";
-            arrow.setAttribute("aria-hidden", "true");
-            setText(arrow, "↗");
-            button.append(label, arrow);
+            button.append(label);
             button.addEventListener("click", () => openLetter(index));
             list.append(button);
           });
